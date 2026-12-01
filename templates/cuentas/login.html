@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión | NUAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--nuam:#FF4000;--nuam-boton:#D93500;--fondo:#06070b;--texto:#d7d9e0;--apagado:#9296a3;--borde:rgba(255,255,255,.09)}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--fondo);color:var(--texto);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+    a{color:inherit}
+    :focus-visible{outline:3px solid #ff8a5c;outline-offset:3px;border-radius:8px}
+    .brillo{position:absolute;inset:0 0 auto 0;height:640px;overflow:hidden;pointer-events:none}
+    .brillo::before{content:"";position:absolute;left:50%;top:-180px;width:980px;height:640px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,64,0,.30),rgba(255,64,0,.08) 55%,transparent 75%)}
+    .brillo::after{content:"";position:absolute;left:50%;top:40px;width:1200px;height:420px;transform:translateX(-50%);background:repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);-webkit-mask-image:radial-gradient(closest-side,#000,transparent);mask-image:radial-gradient(closest-side,#000,transparent)}
+    .contenedor{position:relative;max-width:1120px;width:100%;margin:0 auto;padding:0 20px}
+    header{position:relative;z-index:2;padding-top:16px}
+    .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 12px;background:rgba(17,19,28,.7);border:1px solid var(--borde);border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .marca{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff;text-decoration:none;padding-left:4px}
+    .marca small{display:block;font-weight:400;color:var(--apagado);font-size:.78rem;line-height:1}
+    .boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:10px 18px;font:600 .94rem/1.2 "Figtree",sans-serif;text-decoration:none;cursor:pointer;color:#fff;transition:background-size .2s,border-color .2s,color .2s}
+    .boton-naranja{background-image:linear-gradient(to top,var(--nuam-boton),#f04a14);background-size:100% 100%;background-position:bottom;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+    .boton-naranja:hover{background-size:100% 150%}
+    .boton-oscuro{background-image:linear-gradient(to bottom,#1f2230,rgba(31,34,48,.65));border-color:#363a4d;color:#d7d9e0}
+    .boton-oscuro:hover{border-color:#5a5f78;color:#fff}
+    main{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px 72px}
+    .caja{width:100%;max-width:410px;background:linear-gradient(160deg,rgba(32,35,48,.75),rgba(17,19,28,.6));border:1px solid var(--borde);border-radius:20px;padding:34px 30px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    h1{margin:0 0 6px;font-size:1.75rem;font-weight:700;letter-spacing:-.015em;color:#fff}
+    .sub{margin:0 0 26px;color:var(--apagado)}
+    label{display:block;margin:0 0 6px;font-weight:600;font-size:.9rem;color:#e4e6ee}
+    input[type=text],input[type=password]{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #343849;background:#0d0f17;color:#fff;font:500 1rem "Figtree",sans-serif}
+    input::placeholder{color:#6d7284}
+    input[type=text]:focus,input[type=password]:focus{outline:0;border-color:var(--nuam);box-shadow:0 0 0 3px rgba(255,64,0,.22)}
+    .campo{margin-bottom:18px}
+    .error{margin:0 0 18px;padding:12px 14px;border-radius:12px;background:rgba(220,38,38,.12);border:1px solid rgba(248,113,113,.4);color:#fecaca;font-weight:500;font-size:.94rem}
+    .enviar{width:100%;padding:13px 18px;font-size:1rem}
+    .volver{display:block;text-align:center;margin-top:22px;color:var(--apagado);font-size:.92rem;text-decoration:none}
+    .volver:hover{color:#fff}
+    @media (max-width:480px){.caja{padding:28px 22px}}
+  </style>
+</head>
+<body>
+<div class="brillo" aria-hidden="true"></div>
+<header>
+  <div class="contenedor">
+    <div class="barra">
+      <a class="marca" href="{% url 'inicio' %}" aria-label="Ir al inicio">
+        <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#FF4000"/><path d="M20.5 6 11 18.5h6L13.5 28 23 15.5h-6z" fill="#fff"/></svg>
+        <span>Calificaciones<small>tributarias</small></span>
+      </a>
+      <a class="boton boton-oscuro" href="{% url 'inicio' %}">Volver al inicio</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="caja">
+    <h1>Iniciar sesión</h1>
+    <p class="sub">Ingresa con tu usuario del sistema.</p>
+    {% if bloqueado %}<div class="error" role="alert">Demasiados intentos fallidos. Por seguridad el acceso está bloqueado durante 15 minutos.</div>
+    {% elif form.errors %}<div class="error" role="alert">Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="campo">
+        <label for="id_username">Usuario</label>
+        <input type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+      </div>
+      <div class="campo">
+        <label for="id_password">Contraseña</label>
+        <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="boton boton-naranja enviar" type="submit">Entrar</button>
+    </form>
+    <a class="volver" href="{% url 'inicio' %}">Conocer qué resuelve el sistema</a>
+  </div>
+</main>
+</body>
+</html>

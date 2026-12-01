@@ -1,13 +1,19 @@
 from django.contrib import admin
 
-from .models import CalificacionTributaria, HistorialAuditoria
+from .models import CalificacionTributaria, Emisor, HistorialAuditoria
+
+
+@admin.register(Emisor)
+class EmisorAdmin(admin.ModelAdmin):
+    list_display = ("rut", "razon_social")
+    search_fields = ("rut", "razon_social")
 
 
 @admin.register(CalificacionTributaria)
 class CalificacionAdmin(admin.ModelAdmin):
-    list_display = ("id_calificacion", "rut_emisor", "periodo_anual", "estado", "usuario")
+    list_display = ("id_calificacion", "emisor", "periodo_anual", "estado", "usuario")
     list_filter = ("estado", "periodo_anual")
-    search_fields = ("rut_emisor",)
+    search_fields = ("emisor__rut", "emisor__razon_social")
 
 
 @admin.register(HistorialAuditoria)

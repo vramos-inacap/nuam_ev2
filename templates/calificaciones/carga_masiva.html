@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Carga masiva{% endblock %}
+{% block contenido %}
+<div class="nu-form" style="max-width:760px">
+  <div class="nu-cabecera"><div><h1>Carga masiva de calificaciones</h1><p>Sube un archivo CSV con varias calificaciones. Si una sola fila es inválida, no se guarda ninguna.</p></div></div>
+  <div class="nu-tarjeta">
+    <h2>Formato del archivo</h2>
+    <ul class="nu-chips" aria-label="Columnas exactas">
+      {% for c in columnas_lista %}<li><code>{{ c }}</code></li>{% endfor %}
+    </ul>
+    <p style="color:var(--apagado)">
+      UTF-8, separador coma o punto y coma, máximo 1 MB y 1000 filas. Columnas exactas: <code>{{ columnas }}</code>.
+      El monto lleva punto decimal y no usa separador de miles.
+    </p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="nu-campo">
+        {{ form.archivo.label_tag }} {{ form.archivo }}
+        {% for error in form.archivo.errors %}<div class="nu-error">{{ error }}</div>{% endfor %}
+      </div>
+      <button class="nu-btn nu-btn-primario" type="submit">Cargar archivo</button>
+    </form>
+  </div>
+  {% if errores %}
+  <div class="nu-aviso nu-aviso-error" style="margin-top:20px" role="alert">
+    <strong>No se guardó ningún registro. Corrige lo siguiente:</strong>
+    <ul>{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

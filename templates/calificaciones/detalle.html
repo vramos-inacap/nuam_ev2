@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titulo %}Calificación #{{ cal.pk }}{% endblock %}
+{% block contenido %}
+<div class="nu-cabecera">
+  <div>
+    <h1>Detalle de Calificación Tributaria</h1>
+    <p>Calificación #{{ cal.pk }} del emisor {{ cal.rut_emisor }}, período {{ cal.periodo_anual }}.</p>
+  </div>
+  {% include "calificaciones/_estado.html" with estado=cal.estado %}
+</div>
+
+<div class="nu-grilla">
+  <section class="nu-tarjeta">
+    <h2>Datos de la calificación</h2>
+    <dl class="nu-datos">
+      <dt>ID</dt><dd>{{ cal.pk }}</dd>
+      <dt>RUT emisor</dt><dd>{{ cal.rut_emisor }}</dd>
+      <dt>Período anual</dt><dd>{{ cal.periodo_anual }}</dd>
+      <dt>Monto tributario</dt><dd>${{ cal.monto_tributario }}</dd>
+      <dt>Estado</dt><dd>{% include "calificaciones/_estado.html" with estado=cal.estado %}</dd>
+      <dt>Creada por</dt><dd>{{ cal.usuario.get_username|default:"—" }} el {{ cal.fecha_creacion|date:"d/m/Y H:i" }}</dd>
+    </dl>
+  </section>
+
+  <section class="nu-tarjeta">
+    <h2>Certificado asociado (MongoDB)</h2>
+    {% if error_mongo %}
+      <div class="nu-aviso nu-aviso-warning" style="margin:0">MongoDB no está disponible en este momento.</div>
+    {% elif certificado %}
+      <dl class="nu-datos">
+        <dt>Empresa</dt><dd>{{ certificado.empresa|default:"—" }}</dd>
+        <dt>Tipo de certificado</dt><dd>{{ certificado.tipo_certificado|default:"—" }}</dd>
+        <dt>Observaciones</dt><dd>{{ certificado.detalle_no_estructurado.observaciones|default:"—" }}</dd>
+        <dt>Evaluador</dt><dd>{{ certificado.detalle_no_estructurado.evaluador|default:"—" }}</dd>
+      </dl>
+    {% else %}
+      <p style="color:var(--apagado);margin:0">No hay un certificado asociado a esta calificación.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if eventos %}
+<section class="nu-tarjeta" style="margin-bottom:20px">
+  <h2>Últimos eventos de auditoría</h2>
+  <ul class="nu-eventos">
+    {% for e in eventos %}
+    <li>{{ e.accion_realizada }}<small>{{ e.fecha_hora|date:"d/m/Y H:i" }} · {{ e.usuario.get_username|default:"—" }}</small></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="nu-barra-acciones">
+  <a class="nu-btn nu-btn-borde" href="{% url 'panel' %}">Volver al panel</a>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    {% if perms.calificaciones.change_calificaciontributaria %}
+    <a class="nu-btn nu-btn-primario" href="{% url 'editar' cal.pk %}">Editar</a>
+    {% endif %}
+    {% if perms.calificaciones.delete_calificaciontributaria %}
+    <form method="post" action="{% url 'eliminar' cal.pk %}" onsubmit="return confirm('¿Eliminar esta calificación? Quedará registrado en la auditoría.');">
+      {% csrf_token %}
+      <button class="nu-btn nu-btn-peligro" type="submit">Eliminar registro</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

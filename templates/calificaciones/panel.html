@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo %}Panel de calificaciones{% endblock %}
+{% block contenido %}
+<div class="nu-cabecera">
+  <div>
+    <h1>Gestión de Calificaciones Tributarias</h1>
+    <p>Busca por período o por RUT del emisor y revisa el estado de cada calificación.</p>
+  </div>
+  {% if perms.calificaciones.add_calificaciontributaria %}
+  <a class="nu-btn nu-btn-primario" href="{% url 'crear' %}">Nueva calificación</a>
+  {% endif %}
+</div>
+
+<div class="nu-resumen" aria-label="Resumen de los resultados">
+  <div><strong>{{ resumen.total }}</strong><span>Calificaciones</span></div>
+  <div><strong>{{ resumen.aprobadas }}</strong><span>Aprobadas</span></div>
+  <div><strong>{{ resumen.pendientes }}</strong><span>Pendientes</span></div>
+  <div><strong>{{ resumen.rechazadas }}</strong><span>Rechazadas</span></div>
+</div>
+
+<form method="get" class="nu-filtro">
+  <div>{{ filtro.periodo.label_tag }}{{ filtro.periodo }}</div>
+  <div>{{ filtro.rut.label_tag }}{{ filtro.rut }}</div>
+  <div class="nu-acciones">
+    <button class="nu-btn nu-btn-primario" type="submit">Buscar</button>
+    <a class="nu-btn nu-btn-borde" href="{% url 'panel' %}">Limpiar</a>
+  </div>
+</form>
+{% for campo in filtro %}{% for error in campo.errors %}<div class="nu-error" style="margin:-12px 0 16px">{{ error }}</div>{% endfor %}{% endfor %}
+
+<div class="nu-tarjeta-blanca">
+  <div class="table-responsive">
+    <table class="nu-tabla">
+      <thead>
+        <tr><th>ID</th><th>RUT emisor</th><th>Período</th><th class="num">Monto</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in pagina %}
+        <tr>
+          <td>{{ c.id_calificacion }}</td>
+          <td class="rut">{{ c.rut_emisor }}</td>
+          <td>{{ c.periodo_anual }}</td>
+          <td class="num">${{ c.monto_tributario }}</td>
+          <td>{% include "calificaciones/_estado.html" with estado=c.estado %}</td>
+          <td class="num"><a class="nu-btn nu-btn-borde nu-btn-chico" href="{% url 'detalle' c.pk %}">Detalle</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="nu-vacio">No se encontraron calificaciones. Prueba con otro período o RUT.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="nu-paginas" aria-label="Paginación">
+  {% if pagina.has_previous %}<a class="nu-btn nu-btn-borde nu-btn-chico" href="?{{ querystring }}&page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="nu-btn nu-btn-borde nu-btn-chico" href="?{{ querystring }}&page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

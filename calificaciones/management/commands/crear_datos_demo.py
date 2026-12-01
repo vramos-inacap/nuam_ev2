@@ -2,7 +2,7 @@ from django.contrib.auth.models import Group, User
 from django.core.management.base import BaseCommand, CommandError
 
 from calificaciones import mongo_service
-from calificaciones.models import CalificacionTributaria
+from calificaciones.models import CalificacionTributaria, Emisor
 from calificaciones.validators import calcular_dv
 
 USUARIOS = {
@@ -39,8 +39,9 @@ class Command(BaseCommand):
         autor = User.objects.get(username="gestor")
         for cuerpo, periodo, monto, estado, empresa in DATOS:
             rut = f"{cuerpo}-{calcular_dv(cuerpo)}"
+            emisor, _ = Emisor.objects.get_or_create(rut=rut, defaults={"razon_social": empresa})
             cal, _ = CalificacionTributaria.objects.get_or_create(
-                rut_emisor=rut,
+                emisor=emisor,
                 periodo_anual=periodo,
                 defaults={"monto_tributario": monto, "estado": estado, "usuario": autor},
             )

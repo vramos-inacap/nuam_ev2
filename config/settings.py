@@ -114,7 +114,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "panel"
-LOGOUT_REDIRECT_URL = "login"
+LOGOUT_REDIRECT_URL = "inicio"
 
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
@@ -136,6 +136,14 @@ if USE_HTTPS:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # --- API REST ---
+# Caché en archivos: la comparten todos los procesos de Gunicorn (cuenta intentos de login).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": BASE_DIR / "cache_django",
+    }
+}
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",

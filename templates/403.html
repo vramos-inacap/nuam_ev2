@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block titulo %}Acceso denegado{% endblock %}
 {% block contenido %}
-<div class="alert alert-danger">
-  <h1 class="h4">403 · Acceso denegado</h1>
-  <p class="mb-0">Tu perfil no tiene permiso para realizar esta acción.</p>
+<div class="nu-form" style="text-align:center">
+  <h1 style="color:var(--nuam);font-size:3rem;margin-bottom:8px">403</h1>
+  <h2 style="font-size:1.5rem">Acceso denegado</h2>
+  <p style="color:var(--apagado)">Tu perfil no tiene permiso para realizar esta acción.</p>
+  <a class="nu-btn nu-btn-primario" href="{% url 'panel' %}">Volver al panel</a>
 </div>
-<a class="btn btn-outline-secondary" href="{% url 'panel' %}">Volver al panel</a>
 {% endblock %}

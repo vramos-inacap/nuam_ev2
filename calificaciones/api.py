@@ -17,12 +17,16 @@ class PuedeVerCalificaciones(BasePermission):
 
 
 class CalificacionSerializer(serializers.ModelSerializer):
+    rut_emisor = serializers.CharField(source="emisor_id", read_only=True)
+    razon_social = serializers.CharField(source="emisor.razon_social", read_only=True)
+
     class Meta:
         model = CalificacionTributaria
         fields = [
             "id_calificacion",
             "periodo_anual",
             "rut_emisor",
+            "razon_social",
             "monto_tributario",
             "estado",
             "fecha_creacion",
@@ -39,7 +43,7 @@ class CalificacionListaAPI(generics.ListAPIView):
     pagination_class = Paginacion
 
     def get_queryset(self):
-        consulta = CalificacionTributaria.objects.all()
+        consulta = CalificacionTributaria.objects.select_related("emisor")
         periodo = self.request.query_params.get("periodo")
         rut = self.request.query_params.get("rut")
         if periodo:
@@ -49,7 +53,7 @@ class CalificacionListaAPI(generics.ListAPIView):
                 raise serializers.ValidationError({"periodo": "Debe ser un año numérico."})
         if rut:
             try:
-                consulta = consulta.filter(rut_emisor=normalizar_rut(rut))
+                consulta = consulta.filter(emisor_id=normalizar_rut(rut))
             except DjangoValidationError as error:
                 raise serializers.ValidationError({"rut": error.messages})
         return consulta

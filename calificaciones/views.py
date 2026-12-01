@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -31,22 +32,38 @@ def requiere(permiso):
     return decorador
 
 
+def inicio(request):
+    """Pagina de bienvenida publica: explica el problema que resuelve el sistema."""
+    return render(request, "core/inicio.html")
+
+
 @requiere("calificaciones.view_calificaciontributaria")
 def panel(request):
     filtro = FiltroForm(request.GET or None)
-    consulta = CalificacionTributaria.objects.select_related("usuario")
+    consulta = CalificacionTributaria.objects.select_related("usuario", "emisor")
     if filtro.is_valid():
         if filtro.cleaned_data.get("periodo"):
             consulta = consulta.filter(periodo_anual=filtro.cleaned_data["periodo"])
         if filtro.cleaned_data.get("rut"):
-            consulta = consulta.filter(rut_emisor=filtro.cleaned_data["rut"])
+            consulta = consulta.filter(emisor_id=filtro.cleaned_data["rut"])
+    resumen = consulta.aggregate(
+        total=Count("pk"),
+        aprobadas=Count("pk", filter=Q(estado=CalificacionTributaria.Estado.APROBADO)),
+        pendientes=Count("pk", filter=Q(estado=CalificacionTributaria.Estado.PENDIENTE)),
+        rechazadas=Count("pk", filter=Q(estado=CalificacionTributaria.Estado.RECHAZADO)),
+    )
     pagina = Paginator(consulta, 20).get_page(request.GET.get("page"))
     parametros = request.GET.copy()
     parametros.pop("page", None)
     return render(
         request,
-        "panel.html",
-        {"filtro": filtro, "pagina": pagina, "querystring": parametros.urlencode()},
+        "calificaciones/panel.html",
+        {
+            "filtro": filtro,
+            "pagina": pagina,
+            "querystring": parametros.urlencode(),
+            "resumen": resumen,
+        },
     )
 
 
@@ -59,7 +76,7 @@ def detalle(request, pk):
         eventos = calificacion.eventos.select_related("usuario")[:10]
     return render(
         request,
-        "detalle.html",
+        "calificaciones/detalle.html",
         {
             "cal": calificacion,
             "certificado": certificado,
@@ -85,7 +102,7 @@ def crear(request):
             )
         guardado = mongo_service.guardar_certificado(
             calificacion,
-            empresa=form.cleaned_data.get("empresa", ""),
+            empresa=calificacion.emisor.razon_social,
             tipo_certificado=form.cleaned_data.get("tipo_certificado") or "Calificación",
             observaciones=form.cleaned_data.get("observaciones", ""),
             evaluador=request.user.get_username(),
@@ -104,7 +121,13 @@ def crear(request):
                 "porque MongoDB no está disponible.",
             )
         return redirect("detalle", pk=calificacion.pk)
-    return render(request, "form.html", {"form": form, "titulo": "Nueva calificación"})
+    return render(request, "calificaciones/form.html", {"form": form, "titulo": "Nueva calificación"})
+
+
+def _valor_previo(calificacion, campo):
+    if campo == "razon_social":
+        return calificacion.emisor.razon_social
+    return getattr(calificacion, campo)
 
 
 @requiere("calificaciones.change_calificaciontributaria")
@@ -117,7 +140,7 @@ def editar(request, pk):
             messages.info(request, "No se realizaron cambios.")
             return redirect("detalle", pk=pk)
         cambios = "; ".join(
-            f"{campo} {getattr(original, campo)} → {form.cleaned_data[campo]}"
+            f"{campo} {_valor_previo(original, campo)} → {form.cleaned_data[campo]}"
             for campo in form.changed_data
         )
         with transaction.atomic():
@@ -128,7 +151,7 @@ def editar(request, pk):
         messages.success(request, "Calificación actualizada.")
         return redirect("detalle", pk=pk)
     return render(
-        request, "form.html", {"form": form, "titulo": f"Editar calificación #{pk}"}
+        request, "calificaciones/form.html", {"form": form, "titulo": f"Editar calificación #{pk}"}
     )
 
 
@@ -159,7 +182,7 @@ def eliminar(request, pk):
 def auditoria(request):
     eventos = HistorialAuditoria.objects.select_related("usuario")
     pagina = Paginator(eventos, 50).get_page(request.GET.get("page"))
-    return render(request, "auditoria.html", {"pagina": pagina})
+    return render(request, "calificaciones/auditoria.html", {"pagina": pagina})
 
 
 def _detectar_delimitador(texto):
@@ -186,6 +209,7 @@ def carga_masiva(request):
                 )
             else:
                 formularios = []
+                vistos = set()
                 for numero, fila in enumerate(lector, start=2):
                     if numero - 1 > settings.CARGA_MASIVA_MAX_FILAS:
                         errores.append(
@@ -195,6 +219,13 @@ def carga_masiva(request):
                     datos = {c: (fila.get(c) or "").strip() for c in COLUMNAS_CSV}
                     fila_form = CalificacionForm(datos)
                     if fila_form.is_valid():
+                        clave = (fila_form.cleaned_data["rut_emisor"], fila_form.cleaned_data["periodo_anual"])
+                        if clave in vistos:
+                            errores.append(
+                                f"Fila {numero}: el emisor {clave[0]} aparece repetido en el período {clave[1]}."
+                            )
+                            continue
+                        vistos.add(clave)
                         formularios.append(fila_form)
                     else:
                         for campo, lista in fila_form.errors.items():
@@ -237,6 +268,11 @@ def carga_masiva(request):
                     return redirect("panel")
     return render(
         request,
-        "carga_masiva.html",
-        {"form": form, "errores": errores, "columnas": ", ".join(COLUMNAS_CSV)},
+        "calificaciones/carga_masiva.html",
+        {
+            "form": form,
+            "errores": errores,
+            "columnas": ", ".join(COLUMNAS_CSV),
+            "columnas_lista": COLUMNAS_CSV,
+        },
     )

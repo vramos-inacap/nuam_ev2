@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="nu-form">
+  <div class="nu-cabecera"><div><h1>{{ titulo }}</h1><p>Completa los datos de la calificación. El RUT se valida con su dígito verificador.</p></div></div>
+  <div class="nu-tarjeta">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="nu-aviso nu-aviso-error">{{ form.non_field_errors }}</div>{% endif %}
+      {% for campo in form %}
+      <div class="nu-campo">
+        {{ campo.label_tag }}
+        {{ campo }}
+        {% for error in campo.errors %}<div class="nu-error">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <button class="nu-btn nu-btn-primario" type="submit">Guardar</button>
+        <a class="nu-btn nu-btn-borde" href="{% url 'panel' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

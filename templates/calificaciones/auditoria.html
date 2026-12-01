@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<div class="nu-cabecera"><div><h1>Historial de auditoría</h1><p>Registro de cada acción realizada en el sistema. Los eventos no se pueden editar ni borrar.</p></div></div>
+<div class="nu-tarjeta-blanca">
+  <div class="table-responsive">
+    <table class="nu-tabla">
+      <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for e in pagina %}
+        <tr>
+          <td style="white-space:nowrap">{{ e.fecha_hora|date:"d/m/Y H:i:s" }}</td>
+          <td>{{ e.usuario.get_username|default:"—" }}</td>
+          <td>{{ e.accion_realizada }}</td>
+          <td style="white-space:nowrap">{{ e.ip_origen|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="nu-vacio">Aún no hay eventos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if pagina.has_other_pages %}
+<nav class="nu-paginas" aria-label="Paginación">
+  {% if pagina.has_previous %}<a class="nu-btn nu-btn-borde nu-btn-chico" href="?page={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a class="nu-btn nu-btn-borde nu-btn-chico" href="?page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

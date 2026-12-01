@@ -5,6 +5,20 @@ from django.db import models
 from .validators import validar_rut
 
 
+class Emisor(models.Model):
+    """Empresa que emite la calificación. Su razón social se guarda una sola vez (3FN)."""
+
+    rut = models.CharField(primary_key=True, max_length=12, validators=[validar_rut])
+    razon_social = models.CharField(max_length=120)
+
+    class Meta:
+        ordering = ["razon_social"]
+        verbose_name_plural = "emisores"
+
+    def __str__(self):
+        return f"{self.rut} {self.razon_social}"
+
+
 class CalificacionTributaria(models.Model):
     class Estado(models.TextChoices):
         APROBADO = "Aprobado", "Aprobado"
@@ -15,7 +29,12 @@ class CalificacionTributaria(models.Model):
     periodo_anual = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(2000), MaxValueValidator(2100)]
     )
-    rut_emisor = models.CharField(max_length=12, validators=[validar_rut])
+    emisor = models.ForeignKey(
+        Emisor,
+        on_delete=models.PROTECT,
+        related_name="calificaciones",
+        db_column="rut_emisor",
+    )
     monto_tributario = models.DecimalField(
         max_digits=16, decimal_places=2, validators=[MinValueValidator(0)]
     )
@@ -33,7 +52,17 @@ class CalificacionTributaria(models.Model):
 
     class Meta:
         ordering = ["-fecha_creacion", "-id_calificacion"]
-        indexes = [models.Index(fields=["rut_emisor", "periodo_anual"])]
+        constraints = [
+            # Un emisor tiene una sola calificación por período; el índice único
+            # además acelera la búsqueda por (emisor, período).
+            models.UniqueConstraint(
+                fields=["emisor", "periodo_anual"], name="unica_calificacion_emisor_periodo"
+            )
+        ]
+
+    @property
+    def rut_emisor(self):
+        return self.emisor_id
 
     def __str__(self):
         return f"#{self.pk} {self.rut_emisor} ({self.periodo_anual})"
